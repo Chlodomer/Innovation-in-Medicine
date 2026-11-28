@@ -1,0 +1,196 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0d1e26;
+      font-family: "Inter", sans-serif;
+    }
+    #s02-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    #s02-top-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 260px;
+      background: linear-gradient(180deg, rgba(13, 30, 38, 0.55) 0%, rgba(13, 30, 38, 0) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+    #s02-brand-card {
+      position: absolute;
+      left: 104px;
+      top: 72px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 28px;
+      border-radius: 22px;
+      background: rgba(13, 30, 38, 0.88);
+      border: 1px solid rgba(133, 184, 196, 0.32);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+      z-index: 5;
+    }
+    #s02-brand-icon {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+    }
+    .s02-brand-kicker {
+      color: #85b8c4;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .s02-brand-name {
+      color: #ffffff;
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .s02-brand-accent {
+      color: #85b8c4;
+    }
+    #s02-chips-row {
+      position: absolute;
+      left: 104px;
+      bottom: 72px;
+      display: flex;
+      gap: 18px;
+      z-index: 5;
+    }
+    .s02-chip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      border-radius: 16px;
+      background: rgba(13, 30, 38, 0.88);
+      border: 1px solid rgba(133, 184, 196, 0.3);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+    }
+    .s02-chip-dot-teal {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #85b8c4;
+      flex-shrink: 0;
+    }
+    .s02-chip-dot-coral {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #e64435;
+      flex-shrink: 0;
+    }
+    .s02-chip-title {
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .s02-chip-sub {
+      color: #b8d5de;
+      font-size: 18px;
+      font-weight: 400;
+      margin-top: 3px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s02_meet" data-width="1920" data-height="1080">
+    <video
+      id="s02-video"
+      class="clip"
+      src="assets/video/er_tabletop_orbit.mp4"
+      data-start="0"
+      data-duration="9.0"
+      data-media-start="0"
+      data-playback-rate="1.05"
+      data-track-index="0"
+      muted
+      playsinline
+    ></video>
+
+    <div id="s02-top-scrim" data-layout-ignore="true"></div>
+
+    <div id="s02-brand-card">
+      <img
+        id="s02-brand-icon"
+        src="assets/branding/triasync_icon.svg"
+        alt="TriaSync Icon"
+      />
+      <div>
+        <div class="s02-brand-kicker" data-layout-ignore="true">Introducing</div>
+        <div class="s02-brand-name">Tria<span class="s02-brand-accent">Sync</span></div>
+      </div>
+    </div>
+
+    <div id="s02-chips-row">
+      <div id="s02-chip-1" class="s02-chip">
+        <span class="s02-chip-dot-coral"></span>
+        <div>
+          <div class="s02-chip-title">Wireless Triage Wristband</div>
+          <div class="s02-chip-sub" data-layout-ignore="true">Continuous vitals + Call Nurse</div>
+        </div>
+      </div>
+      <div id="s02-chip-2" class="s02-chip">
+        <span class="s02-chip-dot-teal"></span>
+        <div>
+          <div class="s02-chip-title">Real-Time Nursing Hub</div>
+          <div class="s02-chip-sub" data-layout-ignore="true">Multi-bed telemetry at a glance</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#s02-video",
+      { opacity: 0 },
+      { opacity: 1, duration: 0.35, ease: "power2.out" },
+      0
+    );
+
+    tl.fromTo(
+      "#s02-brand-card",
+      { opacity: 0, y: -22 },
+      { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
+      0.35
+    );
+
+    tl.fromTo(
+      "#s02-chip-1",
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      3.4
+    );
+
+    tl.fromTo(
+      "#s02-chip-2",
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      5.2
+    );
+
+    tl.to(
+      ["#s02-brand-card", "#s02-chips-row"],
+      { opacity: 0, duration: 0.4, ease: "power2.in" },
+      8.5
+    );
+
+    window.__timelines["s02_meet"] = tl;
+  </script>
+</template>

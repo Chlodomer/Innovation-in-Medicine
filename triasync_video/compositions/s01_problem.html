@@ -1,0 +1,138 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0d1e26;
+      font-family: "Inter", sans-serif;
+    }
+    #s01-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    #s01-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(13, 30, 38, 0.14) 0%,
+        rgba(13, 30, 38, 0.05) 45%,
+        rgba(13, 30, 38, 0.78) 100%
+      );
+      z-index: 2;
+      pointer-events: none;
+    }
+    #s01-copy-wrap {
+      position: absolute;
+      left: 112px;
+      bottom: 84px;
+      max-width: 980px;
+      z-index: 5;
+    }
+    .s01-kicker-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(13, 30, 38, 0.82);
+      border: 1px solid rgba(133, 184, 196, 0.35);
+      margin-bottom: 18px;
+    }
+    .s01-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #de4131;
+    }
+    .s01-kicker-text {
+      color: #c7e2ea;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .s01-headline {
+      color: #ffffff;
+      font-size: 54px;
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+    }
+    .s01-subline {
+      margin-top: 10px;
+      color: #b7d7e0;
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+
+  <div id="root" data-composition-id="s01_problem" data-width="1920" data-height="1080">
+    <video
+      id="s01-video"
+      class="clip"
+      src="assets/video/patient_opening_smooth.mp4"
+      data-start="0"
+      data-duration="9.0"
+      data-media-start="0"
+      data-playback-rate="1"
+      data-track-index="0"
+      muted
+      playsinline
+    ></video>
+
+    <div id="s01-scrim" data-layout-ignore="true"></div>
+
+    <div id="s01-copy-wrap">
+      <div id="s01-kicker" class="s01-kicker-row" data-layout-ignore="true">
+        <span class="s01-dot"></span>
+        <span class="s01-kicker-text">Emergency Department Care</span>
+      </div>
+      <div id="s01-line1" class="s01-headline">Emergency care never stops.</div>
+      <div id="s01-line2" class="s01-subline">Neither should patient visibility.</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Frame 0 opens directly on the patient footage for a crisp thumbnail
+    tl.fromTo(
+      "#s01-kicker",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" },
+      0.35
+    );
+
+    tl.fromTo(
+      "#s01-line1",
+      { opacity: 0, y: 26 },
+      { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" },
+      0.85
+    );
+
+    tl.fromTo(
+      "#s01-line2",
+      { opacity: 0, y: 22 },
+      { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" },
+      4.1
+    );
+
+    tl.to(
+      "#s01-copy-wrap",
+      { opacity: 0, y: -12, duration: 0.45, ease: "power2.in" },
+      8.45
+    );
+
+    window.__timelines["s01_problem"] = tl;
+  </script>
+</template>

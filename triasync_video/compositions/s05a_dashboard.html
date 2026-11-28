@@ -1,0 +1,148 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #edf2f5;
+      font-family: "Inter", sans-serif;
+    }
+    #s05a-ui-stage {
+      position: absolute;
+      inset: 0;
+      background: #edf2f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 146px;
+      z-index: 2;
+    }
+    #s05a-ui-frame {
+      position: relative;
+      width: 1365px;
+      height: 880px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(13, 30, 38, 0.22);
+      border: 2px solid rgba(36, 98, 115, 0.22);
+    }
+    #s05a-ui-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #s05a-alert-ring-spo2 {
+      position: absolute;
+      left: 8.6%;
+      top: 19.6%;
+      width: 43.9%;
+      height: 37.3%;
+      border-radius: 14px;
+      border: 5px solid #de4131;
+      box-shadow: 0 0 0 8px rgba(222, 65, 49, 0.22);
+      pointer-events: none;
+    }
+    #s05a-alert-ring-call {
+      position: absolute;
+      left: 54.0%;
+      top: 19.6%;
+      width: 43.9%;
+      height: 37.3%;
+      border-radius: 14px;
+      border: 5px solid #e07b2a;
+      box-shadow: 0 0 0 8px rgba(224, 123, 42, 0.2);
+      pointer-events: none;
+    }
+    #s05a-header {
+      position: absolute;
+      left: 278px;
+      top: 32px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px 28px;
+      border-radius: 18px;
+      background: rgba(13, 30, 38, 0.94);
+      border: 1px solid rgba(133, 184, 196, 0.34);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+    }
+    .s05a-kicker {
+      color: #85b8c4;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding-right: 18px;
+      border-right: 1px solid rgba(133, 184, 196, 0.35);
+    }
+    .s05a-title {
+      color: #ffffff;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s05a_dashboard" data-width="1920" data-height="1080">
+    <div id="s05a-ui-stage">
+      <div id="s05a-ui-frame">
+        <img id="s05a-ui-img" src="assets/images/console_ui.png" alt="TriaSync Station Dashboard" />
+        <div id="s05a-alert-ring-spo2" data-layout-ignore="true"></div>
+        <div id="s05a-alert-ring-call" data-layout-ignore="true"></div>
+      </div>
+    </div>
+
+    <div id="s05a-header">
+      <div class="s05a-kicker" data-layout-ignore="true">For Hospitals &amp; Clinicians</div>
+      <div class="s05a-title">Every Bed Visible at a Glance</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#s05a-ui-frame",
+      { scale: 1.0, opacity: 0 },
+      { scale: 1.04, opacity: 1, duration: 0.45, ease: "power2.out" },
+      0
+    );
+    tl.to(
+      "#s05a-ui-frame",
+      { scale: 1.11, y: 24, duration: 3.45, ease: "power1.inOut" },
+      0.45
+    );
+
+    tl.fromTo(
+      "#s05a-header",
+      { opacity: 0, y: -18 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+      0.3
+    );
+
+    tl.fromTo(
+      "#s05a-alert-ring-spo2",
+      { opacity: 0 },
+      { opacity: 1, duration: 0.35, ease: "power2.out" },
+      1.15
+    );
+    tl.to(
+      "#s05a-alert-ring-spo2",
+      { opacity: 0.4, duration: 0.45, yoyo: true, repeat: 3, ease: "sine.inOut" },
+      1.55
+    );
+
+    tl.fromTo(
+      "#s05a-alert-ring-call",
+      { opacity: 0 },
+      { opacity: 1, duration: 0.35, ease: "power2.out" },
+      2.2
+    );
+
+    window.__timelines["s05a_dashboard"] = tl;
+  </script>
+</template>

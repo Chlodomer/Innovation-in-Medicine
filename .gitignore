@@ -1,0 +1,8 @@
+.DS_Store
+**/.DS_Store
+.env
+*.env
+triasync_video/.hyperframes/
+blender_render/*.blend1
+*.tmp
+node_modules/

@@ -1,0 +1,172 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0d1e26;
+      font-family: "Inter", sans-serif;
+    }
+    #s05b-nurse-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    #s05b-bottom-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 320px;
+      background: linear-gradient(180deg, rgba(13, 30, 38, 0) 0%, rgba(13, 30, 38, 0.84) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+    #s05b-header {
+      position: absolute;
+      left: 104px;
+      top: 68px;
+      z-index: 6;
+      padding: 18px 28px;
+      border-radius: 20px;
+      background: rgba(13, 30, 38, 0.9);
+      border: 1px solid rgba(133, 184, 196, 0.34);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+    }
+    .s05b-kicker {
+      color: #85b8c4;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .s05b-title {
+      color: #ffffff;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+    #s05b-pills {
+      position: absolute;
+      left: 104px;
+      right: 104px;
+      bottom: 68px;
+      display: flex;
+      gap: 20px;
+      z-index: 6;
+    }
+    .s05b-pill {
+      flex: 1;
+      padding: 20px 24px;
+      border-radius: 18px;
+      background: rgba(13, 30, 38, 0.92);
+      border: 1px solid rgba(133, 184, 196, 0.3);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.26);
+    }
+    .s05b-pill-title {
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 5px;
+    }
+    .s05b-pill-desc {
+      color: #bdd8e0;
+      font-size: 17px;
+      font-weight: 400;
+    }
+    .s05b-accent-bar {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: #85b8c4;
+      margin-bottom: 12px;
+    }
+    .s05b-accent-coral {
+      background: #de4131;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s05b_hospitals" data-width="1920" data-height="1080">
+    <video
+      id="s05b-nurse-video"
+      class="clip"
+      src="assets/video/nurse_station_smooth.mp4"
+      data-start="0"
+      data-duration="7.5"
+      data-media-start="0"
+      data-playback-rate="0.985"
+      data-track-index="0"
+      muted
+      playsinline
+    ></video>
+
+    <div id="s05b-bottom-scrim" data-layout-ignore="true"></div>
+
+    <div id="s05b-header">
+      <div class="s05b-kicker" data-layout-ignore="true">For Hospitals &amp; Clinicians</div>
+      <div class="s05b-title">Every Bed Visible at a Glance</div>
+    </div>
+
+    <div id="s05b-pills">
+      <div id="s05b-pill-1" class="s05b-pill">
+        <div class="s05b-accent-bar s05b-accent-coral"></div>
+        <div class="s05b-pill-title">Early SpO₂ Drop Alerts</div>
+        <div class="s05b-pill-desc" data-layout-ignore="true">Automatic priority flagging with live waveforms</div>
+      </div>
+      <div id="s05b-pill-2" class="s05b-pill">
+        <div class="s05b-accent-bar"></div>
+        <div class="s05b-pill-title">Seconds to Pair</div>
+        <div class="s05b-pill-desc" data-layout-ignore="true">Plug-and-play bed sync with zero cable clutter</div>
+      </div>
+      <div id="s05b-pill-3" class="s05b-pill">
+        <div class="s05b-accent-bar"></div>
+        <div class="s05b-pill-title">Faster Intervention</div>
+        <div class="s05b-pill-desc" data-layout-ignore="true">Continuous wing-wide visibility, less alarm fatigue</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo(
+      "#s05b-nurse-video",
+      { opacity: 0 },
+      { opacity: 1, duration: 0.35, ease: "power2.out" },
+      0
+    );
+
+    tl.fromTo(
+      "#s05b-pill-1",
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+      0.35
+    );
+    tl.fromTo(
+      "#s05b-pill-2",
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+      2.1
+    );
+    tl.fromTo(
+      "#s05b-pill-3",
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+      3.8
+    );
+
+    tl.to(
+      ["#s05b-header", "#s05b-pills"],
+      { opacity: 0, duration: 0.45, ease: "power2.in" },
+      6.95
+    );
+
+    window.__timelines["s05b_hospitals"] = tl;
+  </script>
+</template>

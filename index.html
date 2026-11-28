@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+    } catch {}
+  </script>
+  <title>חדשנות ברפואה · מדריך בניית סרטון השקה למכשור רפואי עם AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f3f7f9, #071217);
+      --surface: light-dark(#ffffff, #0e2029);
+      --surface-2: light-dark(#eaf2f5, #142c37);
+      --surface-glass: light-dark(rgba(255, 255, 255, 0.84), rgba(14, 32, 41, 0.82));
+      --ink: light-dark(#0f222b, #edf6f9);
+      --ink-muted: light-dark(#445f6b, #97b5c1);
+      --border: light-dark(#d2e2e8, #1e3d4c);
+      --teal-deep: #0c232d;
+      --teal: light-dark(#1d5c6e, #66b8cc);
+      --teal-strong: light-dark(#144352, #8ad3e4);
+      --sage: #7ba9b5;
+      --coral: #e04232;
+      --coral-glow: rgba(224, 66, 50, 0.24);
+      --amber: light-dark(#b45309, #fbbf24);
+      --amber-bg: light-dark(#fef3c7, rgba(251, 191, 36, 0.14));
+      --green: light-dark(#15703a, #4ade80);
+      --green-bg: light-dark(#dcfce7, rgba(74, 222, 128, 0.14));
+      --coral-bg: light-dark(#fdecea, rgba(224, 66, 50, 0.16));
+      --code-bg: #08151b;
+      --code-ink: #e4f3f8;
+      --shadow-sm: light-dark(0 8px 24px rgba(12, 35, 45, 0.06), 0 10px 28px rgba(0, 0, 0, 0.32));
+      --shadow-lg: light-dark(0 24px 60px rgba(12, 35, 45, 0.12), 0 28px 70px rgba(0, 0, 0, 0.5));
+      --radius: 20px;
+      --font-sans: "Heebo", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      overflow-x: clip;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--coral);
+      outline-offset: 2px;
+    }
+
+    /* Reading progress hairline */
+    #scroll-progress {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      inline-size: 100%;
+      block-size: 3.5px;
+      z-index: 100;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    #scroll-progress-bar {
+      block-size: 100%;
+      inline-size: 0%;
+      background: linear-gradient(270deg, #e04232 0%, #7ba9b5 55%, #38bdf8 100%);
+      box-shadow: 0 0 12px rgba(123, 169, 181, 0.7);
+      transition: inline-size 0.06s linear;
+    }
+
+    /* Sticky glass navbar */
+    .site-header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 60;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-block-end: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-inline-size: 1220px;
+      margin-inline: auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--coral-bg);
+      color: var(--coral);
+    }
+
+    .nav-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: var(--surface-2);
+      color: var(--teal-strong);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--teal);
+      background: var(--surface-2);
+      transform: translateY(-1px);
+    }
+
+    /* Branch theme toggle labels cleanly via CSS without JS drift */
+    .theme-opt-dark { display: inline-flex; align-items: center; gap: 6px; }
+    .theme-opt-light { display: none; align-items: center; gap: 6px; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-dark { display: none; }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light { display: inline-flex; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-dark { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light { display: inline-flex; }
+
+    main {
+      max-inline-size: 1220px;
+      margin-inline: auto;
+      padding: 28px 24px 96px;
+    }
+
+    /* Atmospheric Dynamic Hero */
+    .hero {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #1a4d5e 0%, #0b222c 54%, #061319 100%);
+      color: #f3fafc;
+      padding: clamp(28px, 4.5vw, 56px);
+      box-shadow: var(--shadow-lg);
+      margin-block-end: 56px;
+      isolation: isolate;
+    }
+
+    #hero-ecg {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      z-index: 0;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 36px;
+      align-items: center;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(123, 169, 181, 0.38);
+      font-size: 13px;
+      font-weight: 700;
+      color: #b7e2ee;
+      margin-block-end: 18px;
+    }
+
+    .pulse-dot {
+      position: relative;
+      inline-size: 10px;
+      block-size: 10px;
+      border-radius: 50%;
+      background: #e04232;
+      flex-shrink: 0;
+    }
+
+    .pulse-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid #e04232;
+      animation: beacon-ring 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    }
+
+    @keyframes beacon-ring {
+      0% { transform: scale(0.75); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 3.8vw, 3.25rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-grad-text {
+      background: linear-gradient(120deg, #9ce0f0 0%, #ffffff 55%, #f79b90 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      margin: 0 0 24px;
+      color: #cde3ea;
+      font-size: clamp(1rem, 1.3vw, 1.14rem);
+      max-inline-size: 56ch;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-block-end: 26px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 14px;
+      background: #e04232;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
+      border: 0;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(224, 66, 50, 0.35);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 32px rgba(224, 66, 50, 0.45);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(156, 224, 240, 0.32);
+      color: #eef8fb;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-chip {
+      background: rgba(6, 19, 25, 0.55);
+      border: 1px solid rgba(123, 169, 181, 0.28);
+      border-radius: 14px;
+      padding: 11px 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .metric-val {
+      font-weight: 800;
+      font-size: 17px;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .metric-lbl {
+      font-size: 12px;
+      color: #9dc5d1;
+      margin-block-start: 2px;
+    }
+
+    /* Hero right visual stage */
+    .hero-visual-card {
+      position: relative;
+      border-radius: 20px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(156, 224, 240, 0.25);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+    }
+
+    .hero-visual-card img {
+      inline-size: 100%;
+      block-size: auto;
+      display: block;
+      border-radius: 13px;
+    }
+
+    .hud-strip {
+      margin-block-start: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(6, 19, 25, 0.72);
+      border: 1px solid rgba(123, 169, 181, 0.25);
+      font-size: 12.5px;
+    }
+
+    .hud-vitals {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      font-family: var(--font-mono);
+      direction: ltr;
+    }
+
+    .hud-heart {
+      color: #ff6b5e;
+      animation: heartbeat 1.15s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.28); }
+      36% { transform: scale(1); }
+      52% { transform: scale(1.16); }
+    }
+
+    /* Scroll reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Section typography */
+    .section {
+      margin-block-end: 68px;
+      scroll-margin-top: 84px;
+    }
+
+    .section-head {
+      margin-block-end: 26px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-block-end: 6px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 1.03rem;
+      max-inline-size: 70ch;
+    }
+
+    /* Spotlight hover card */
+    .glow-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .glow-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(102, 184, 204, 0.13), transparent 45%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .glow-card:hover::before {
+      opacity: 1;
+    }
+
+    /* 7-Stage Interactive Pipeline */
+    .stage-rail {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      margin-block-end: 20px;
+    }
+
+    .stage-pill {
+      appearance: none;
+      font-family: inherit;
+      text-align: right;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .stage-pill:hover {
+      transform: translateY(-3px);
+      border-color: var(--teal);
+    }
+
+    .stage-pill[aria-pressed="true"] {
+      background: linear-gradient(145deg, #0d2b36, #1b5061);
+      color: #ffffff;
+      border-color: #66b8cc;
+      box-shadow: 0 14px 32px rgba(20, 67, 82, 0.28);
+      transform: translateY(-3px);
+    }
+
+    .stage-pill[aria-pressed="true"] .sp-sub {
+      color: #b7dfe9;
+    }
+
+    .sp-num {
+      inline-size: 28px;
+      block-size: 28px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      background: var(--surface-2);
+      color: var(--teal-strong);
+    }
+
+    .stage-pill[aria-pressed="true"] .sp-num {
+      background: #e04232;
+      color: #ffffff;
+    }
+
+    .sp-title {
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .sp-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    /* Stage Command Center */
+    .stage-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stage-panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-block-end: 18px;
+      border-block-end: 1px solid var(--border);
+      margin-block-end: 22px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .b-green { background: var(--green-bg); color: var(--green); }
+    .b-amber { background: var(--amber-bg); color: var(--amber); }
+    .b-coral { background: var(--coral-bg); color: var(--coral); }
+    .b-teal { background: var(--surface-2); color: var(--teal-strong); }
+
+    .ipo-flow {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-block-end: 22px;
+    }
+
+    .ipo-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+
+    .ipo-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--teal);
+      margin-block-end: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ipo-text {
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .stage-details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-block-end: 20px;
+    }
+
+    .detail-list {
+      margin: 0;
+      padding-inline-start: 20px;
+      font-size: 14.5px;
+    }
+
+    .detail-list li {
+      margin-block-end: 7px;
+    }
+
+    .stage-nav-footer {
+      margin-block-start: 20px;
+      padding-block-start: 16px;
+      border-block-start: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* LTR-isolated code blocks */
+    .code-wrap {
+      margin: 14px 0 0;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #1b3846;
+      background: var(--code-bg);
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 16px;
+      background: #0f2530;
+      color: #b7dbe7;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      appearance: none;
+      font-family: inherit;
+      border: 1px solid rgba(156, 224, 240, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px 18px;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--code-ink);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    p code, li code, td code, th code {
+      background: var(--surface-2);
+      color: var(--teal-strong);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.88em;
+    }
+
+    /* Interactive Permission Simulator */
+    .perm-sim {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .perm-task-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .perm-task-btn {
+      appearance: none;
+      font-family: inherit;
+      text-align: right;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+    }
+
+    .perm-task-btn:hover {
+      transform: translateX(-3px);
+      border-color: var(--teal);
+    }
+
+    .perm-task-btn[aria-pressed="true"] {
+      border-color: var(--teal);
+      background: var(--surface-2);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .perm-zones {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-block-end: 18px;
+    }
+
+    .zone-card {
+      border-radius: 14px;
+      padding: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      opacity: 0.45;
+      transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .zone-card.active {
+      opacity: 1;
+      transform: translateY(-4px);
+    }
+
+    .zone-card.active.z-green { border-color: var(--green); box-shadow: 0 10px 26px rgba(21, 112, 58, 0.2); }
+    .zone-card.active.z-amber { border-color: var(--amber); box-shadow: 0 10px 26px rgba(180, 83, 9, 0.2); }
+    .zone-card.active.z-coral { border-color: var(--coral); box-shadow: 0 10px 26px rgba(224, 66, 50, 0.24); }
+
+    /* Live Motion Comparison Lab (12.5fps vs 30fps Optical Flow) */
+    .motion-lab {
+      background: linear-gradient(145deg, #0b1f28, #12313e);
+      color: #eef8fb;
+      border-radius: 24px;
+      padding: 28px;
+      border: 1px solid rgba(123, 169, 181, 0.3);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .motion-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-block: 16px 20px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(6, 17, 22, 0.55);
+      border: 1px solid rgba(123, 169, 181, 0.25);
+    }
+
+    .motion-canvases {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .canvas-card {
+      background: rgba(6, 17, 22, 0.72);
+      border: 1px solid rgba(123, 169, 181, 0.28);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .canvas-card canvas {
+      inline-size: 100%;
+      block-size: 170px;
+      display: block;
+      border-radius: 10px;
+    }
+
+    /* Case Study Showcase Tabs */
+    .showcase-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-block-end: 18px;
+    }
+
+    .tab-pill {
+      appearance: none;
+      font-family: inherit;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-pill[aria-selected="true"] {
+      background: var(--teal-deep);
+      color: #ffffff;
+      border-color: #66b8cc;
+    }
+
+    .showcase-panel[hidden] {
+      display: none;
+    }
+
+    .gallery-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .gallery-thumbs {
+      display: grid;
+      gap: 10px;
+    }
+
+    .thumb-btn {
+      appearance: none;
+      font-family: inherit;
+      text-align: right;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .thumb-btn[aria-pressed="true"] {
+      border-color: var(--coral);
+      background: var(--surface-2);
+    }
+
+    .thumb-btn img {
+      inline-size: 74px;
+      block-size: 46px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-block-start: 16px;
+    }
+
+    .swatch-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .swatch-dot {
+      inline-size: 18px;
+      block-size: 18px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Responsive Tables (modern-web-guidance) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: right;
+      font-size: 14.5px;
+    }
+
+    caption {
+      text-align: right;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 16px 20px 12px;
+      border-block-end: 1px solid var(--border);
+    }
+
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      background: var(--surface-2);
+      color: var(--teal-strong);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 12px 16px;
+      border-block-end: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    tbody th, tbody td {
+      padding: 13px 16px;
+      border-block-end: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody th {
+      font-weight: 700;
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-block-end: 0;
+    }
+
+    @container (width < 640px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tbody tr {
+        margin: 12px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      tbody th { background: var(--surface-2); }
+      table.tbl-install { --c2: "תפקיד בתהליך"; --c3: "התקנה / מקור"; --c4: "עלות"; }
+      table.tbl-audio { --c2: "מתאים במיוחד ל"; --c3: "הגדרה נדרשת"; --c4: "יתרונות וחסרונות"; }
+      td:nth-child(2)::before { content: var(--c2) ": "; font-weight: 700; color: var(--teal-strong); }
+      td:nth-child(3)::before { content: var(--c3) ": "; font-weight: 700; color: var(--teal-strong); }
+      td:nth-child(4)::before { content: var(--c4) ": "; font-weight: 700; color: var(--teal-strong); }
+    }
+
+    /* RTL-aware Accordion (modern-web-guidance) */
+    .accordion details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-block-end: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .accordion summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 20px;
+      font-weight: 700;
+      font-size: 15.5px;
+      cursor: pointer;
+    }
+
+    .accordion summary::-webkit-details-marker { display: none; }
+
+    .accordion summary::before {
+      content: "";
+      inline-size: 1.05em;
+      block-size: 1.05em;
+      flex-shrink: 0;
+      background-color: var(--teal);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 7.5L10 12l4.5-4.5' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+      rotate: 90deg;
+    }
+
+    .accordion details[open] > summary::before {
+      rotate: 0deg;
+    }
+
+    .accordion summary:hover {
+      background: var(--surface-2);
+    }
+
+    .accordion details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    .accordion details:not([open])::details-content {
+      block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .accordion summary::before { transition: rotate 0.2s ease; }
+      .accordion details::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 0.28s;
+        transition-timing-function: ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .acc-body {
+      padding: 4px 22px 18px 22px;
+      color: var(--ink-muted);
+      font-size: 14.5px;
+    }
+
+    .toggle-all-btn[aria-expanded="true"] .lbl-open,
+    .toggle-all-btn[aria-expanded="false"] .lbl-close {
+      display: none;
+    }
+
+    /* Gamified Checklist with SVG Progress Ring */
+    .checklist-layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .ring-card {
+      position: sticky;
+      inset-block-start: 88px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ring-wrap {
+      position: relative;
+      inline-size: 156px;
+      block-size: 156px;
+      margin: 0 auto 14px;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-pct {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .ring-count {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-block-start: 4px;
+    }
+
+    .check-items {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-items label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      font-size: 14.5px;
+      transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+    }
+
+    .check-items label:hover {
+      border-color: var(--teal);
+      transform: translateX(-2px);
+    }
+
+    .check-items input[type="checkbox"] {
+      inline-size: 20px;
+      block-size: 20px;
+      margin-block-start: 2px;
+      accent-color: #1d5c6e;
+      flex-shrink: 0;
+    }
+
+    .check-items input[type="checkbox"]:checked + span {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    /* Toast feedback */
+    #toast {
+      position: fixed;
+      inset-block-end: 24px;
+      inset-inline-start: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0d2b36;
+      color: #ffffff;
+      border: 1px solid #66b8cc;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 120;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      border-block-start: 1px solid var(--border);
+      padding: 32px 24px 52px;
+      max-inline-size: 1220px;
+      margin-inline: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .perm-sim,
+      .motion-canvases,
+      .gallery-stage,
+      .checklist-layout,
+      .ipo-flow,
+      .stage-details-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-rail {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hero-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .ring-card {
+        position: static;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot::after,
+      .hud-heart {
+        animation: none;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @media print {
+      .site-header, #scroll-progress, #toast, .copy-btn, .hero-cta-row, .stage-nav-footer {
+        display: none;
+      }
+      .reveal { opacity: 1; transform: none; }
+      body { background: #ffffff; color: #000000; }
+      .hero { background: #0d2b36; color: #ffffff; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"><div id="scroll-progress-bar"></div></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="#top">
+        <img src="branding/triasync_icon.svg" alt="" width="30" height="30">
+        <span>חדשנות ברפואה</span>
+        <span class="brand-tag">מעבדת השקת מוצר</span>
+      </a>
+
+      <nav aria-label="ניווט מדריך">
+        <ul class="nav-links">
+          <li><a href="#pipeline">7 השלבים</a></li>
+          <li><a href="#install">התקנות ואודיו</a></li>
+          <li><a href="#permissions">הרשאות ו-Sandbox</a></li>
+          <li><a href="#motion-lab">החלקת תנועה</a></li>
+          <li><a href="#showcase">תוצר לדוגמה</a></li>
+          <li><a href="#fixes">פתרון תקלות</a></li>
+          <li><a href="#checklist">צ׳קליסט מעבדה</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="החלפת ערכת נושא">
+          <span class="theme-opt-dark">🌙 מצב כהה</span>
+          <span class="theme-opt-light">☀️ מצב בהיר</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-print">🖨️ הדפסה / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- DYNAMIC HERO -->
+    <section class="hero" aria-labelledby="hero-h1">
+      <canvas id="hero-ecg" aria-hidden="true"></canvas>
+      <div class="hero-grid">
+        <div>
+          <div class="live-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Innovation in Medicine · פרוטוקול עבודה מעשי לסטודנטים</span>
+          </div>
+          <h1 id="hero-h1">
+            מרעיון למכשור רפואי — <span class="hero-grad-text">לסרטון השקה מלא ב-1080p</span>
+          </h1>
+          <p class="hero-desc">
+            מדריך צעד-אחר-צעד שניתן לשכפל לכל פרויקט רפואי: איך הופכים רנדרים תלת-ממדיים מ-Blender וסרטוני מטופלים מ-Veo לסרטון השקה מקצועי עם מיתוג, קריינות, מוזיקה ואנימציית ממשק — בעזרת סוכן AI, ElevenLabs, FFmpeg ו-HyperFrames.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn-primary" href="#pipeline">התחילו במסלול 7 השלבים ←</a>
+            <a class="btn-ghost" href="#showcase">צפו בסרטון המוכן (TriaSync)</a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric-chip">
+              <div class="metric-val">7 שלבים</div>
+              <div class="metric-lbl">מתוצר גולמי ל-MP4</div>
+            </div>
+            <div class="metric-chip">
+              <div class="metric-val">60–90 דק׳</div>
+              <div class="metric-lbl">זמן מעבדה מומלץ</div>
+            </div>
+            <div class="metric-chip">
+              <div class="metric-val" dir="ltr">1080p · 30fps</div>
+              <div class="metric-lbl">רנדור GPU מהיר</div>
+            </div>
+            <div class="metric-chip">
+              <div class="metric-val">0 שגיאות</div>
+              <div class="metric-lbl">בקרת איכות אוטומטית</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual-card">
+          <img
+            src="site_assets/hero_front.jpg"
+            alt="מערכת TriaSync — צמיד ניטור אלחוטי למלר״ד ותחנת טלמטריה מרכזית לאחיות"
+            width="1280"
+            height="720"
+            fetchpriority="high"
+          >
+          <div class="hud-strip">
+            <span style="color: #cde3ea; font-weight: 700;">מקרה בוחן: TriaSync ER</span>
+            <div class="hud-vitals">
+              <span><span class="hud-heart" aria-hidden="true">♥</span> 72 BPM</span>
+              <span style="color: #7ee3f5;">SpO₂ 98%</span>
+              <span style="color: #9ce0f0;">56.5s MP4</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: INTERACTIVE 7-STAGE PIPELINE -->
+    <section class="section reveal" id="pipeline" aria-labelledby="h-pipeline">
+      <div class="section-head">
+        <div class="eyebrow">ארכיטקטורת העבודה</div>
+        <h2 id="h-pipeline">מסלול ההפקה האינטראקטיבי — 7 שלבים</h2>
+        <p class="lead">
+          כל שלב מייצר תוצר מוחשי שנועל החלטות לשלב הבא — כך שלא מבזבזים זמן על תיקוני תזמון אחרי שהקריינות כבר הוקלטה. לחצו על כל שלב כדי לחקור את המטרה, הפקודות והתוצרים הצפויים.
+        </p>
+      </div>
+
+      <div class="stage-rail" role="tablist" aria-label="בחירת שלב במסלול">
+        <button type="button" class="stage-pill" data-stage="1" aria-pressed="true">
+          <span class="sp-num">1</span>
+          <span class="sp-title">מיפוי נכסים</span>
+          <span class="sp-sub">מדידת אורך, FPS ורזולוציה</span>
+        </button>
+        <button type="button" class="stage-pill" data-stage="2" aria-pressed="false">
+          <span class="sp-num">2</span>
+          <span class="sp-title">שם ומיתוג</span>
+          <span class="sp-sub">לוגו PNG + SVG תואם חומרה</span>
+        </button>
+        <button type="button" class="stage-pill" data-stage="3" aria-pressed="false">
+          <span class="sp-num">3</span>
+          <span class="sp-title">תסריט AV</span>
+          <span class="sp-sub">~120 מילים ל-55 שניות</span>
+        </button>
+        <button type="button" class="stage-pill" data-stage="4" aria-pressed="false">
+          <span class="sp-num">4</span>
+          <span class="sp-title">קריינות ומוזיקה</span>
+          <span class="sp-sub">הקול הוא השעון של הסרט</span>
+        </button>
+        <button type="button" class="stage-pill" data-stage="5" aria-pressed="false">
+          <span class="sp-num">5</span>
+          <span class="sp-title">בנייה ב-HyperFrames</span>
+          <span class="sp-sub">סצנות HTML + CSS + GSAP</span>
+        </button>
+        <button type="button" class="stage-pill" data-stage="6" aria-pressed="false">
+          <span class="sp-num">6</span>
+          <span class="sp-title">QA והחלקת וידאו</span>
+          <span class="sp-sub">בדיקה, צילומים ו-Optical Flow</span>
+        </button>
+        <button type="button" class="stage-pill" data-stage="7" aria-pressed="false">
+          <span class="sp-num">7</span>
+          <span class="sp-title">רנדור ואימות</span>
+          <span class="sp-sub">MP4 1080p ובדיקת עוצמת שמע</span>
+        </button>
+      </div>
+
+      <article class="stage-panel" aria-live="polite">
+        <div class="stage-panel-head">
+          <div>
+            <div id="sp-eyebrow" class="eyebrow" style="margin-block-end: 4px;">שלב 1 מתוך 7 · כ-5 דקות</div>
+            <h3 id="sp-heading" style="margin: 0; font-size: 1.45rem;">מיפוי נכסים ומדידה טכנית (Asset Audit)</h3>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <span id="sp-perm-badge" class="badge b-green">Sandbox אוטומטי</span>
+            <span id="sp-time-badge" class="badge b-teal">~5 דקות</span>
+          </div>
+        </div>
+
+        <div class="ipo-flow">
+          <div class="ipo-box">
+            <div class="ipo-label"><span>01 · קלט (Input)</span><span>📥</span></div>
+            <p id="sp-input" class="ipo-text"></p>
+          </div>
+          <div class="ipo-box">
+            <div class="ipo-label"><span>02 · פעולה (Process)</span><span>⚙️</span></div>
+            <p id="sp-process" class="ipo-text"></p>
+          </div>
+          <div class="ipo-box">
+            <div class="ipo-label"><span>03 · תוצר צפוי (Deliverable)</span><span>✅</span></div>
+            <p id="sp-output" class="ipo-text"></p>
+          </div>
+        </div>
+
+        <div class="stage-details-grid">
+          <div class="glow-card" style="padding: 20px;">
+            <h4 style="margin: 0 0 10px; font-size: 15px; color: var(--teal-strong);">למה השלב הזה קריטי?</h4>
+            <ul id="sp-why" class="detail-list"></ul>
+          </div>
+          <div class="glow-card" style="padding: 20px;">
+            <h4 style="margin: 0 0 10px; font-size: 15px; color: var(--teal-strong);">איך יודעים שהצלחנו?</h4>
+            <ul id="sp-done" class="detail-list"></ul>
+          </div>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span id="sp-code-title">פקודת טרמינל / פרומפט מומלץ</span>
+            <button type="button" class="copy-btn" data-copy-id="sp-code">העתקה</button>
+          </div>
+          <pre role="region" aria-labelledby="sp-code-title" tabindex="0"><code id="sp-code"></code></pre>
+        </div>
+
+        <div class="stage-nav-footer">
+          <button type="button" class="icon-btn" id="btn-prev-stage">→ השלב הקודם</button>
+          <span id="sp-counter" style="font-size: 13px; color: var(--ink-muted); font-weight: 700;">שלב 1 / 7</span>
+          <button type="button" class="icon-btn" id="btn-next-stage">השלב הבא ←</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECTION 2: INSTALL & AUDIO -->
+    <section class="section reveal" id="install" aria-labelledby="h-install">
+      <div class="section-head">
+        <div class="eyebrow">הכנת הסביבה</div>
+        <h2 id="h-install">מה צריך להתקין לפני שמתחילים</h2>
+        <p class="lead">
+          מומלץ להתקין את כלי הליבה לפני השיעור. על מחשבי Mac עם Apple Silicon רנדור של דקה ב-1080p אורך כ-45 שניות בלבד בזכות האצת Metal GPU; גם Windows ו-Linux עובדים באופן מלא.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-block-end: 16px;" role="group" aria-label="סינון טבלת התקנות">
+        <button type="button" class="tab-pill filter-tool" data-filter="all" aria-selected="true">כל הכלים (7)</button>
+        <button type="button" class="tab-pill filter-tool" data-filter="core" aria-selected="false">חובה להרכבת הסרטון (5)</button>
+        <button type="button" class="tab-pill filter-tool" data-filter="stage0" aria-selected="false">ליצירת חומרי גלם (שלב 0)</button>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="cap-install" class="table-wrapper" style="margin-block-end: 26px;">
+        <table class="tbl-install">
+          <caption id="cap-install">תוכנות וכלי CLI נדרשים למסלול</caption>
+          <thead>
+            <tr>
+              <th scope="col">כלי / תוכנה</th>
+              <th scope="col">תפקיד בתהליך</th>
+              <th scope="col">התקנה / מקור</th>
+              <th scope="col">עלות</th>
+            </tr>
+          </thead>
+          <tbody id="install-tbody">
+            <tr data-cat="core">
+              <th scope="row">סוכן AI תכנותי</th>
+              <td>כותב קוד HTML/GSAP, מריץ FFmpeg, מאמת פריימים ומנהל את הפרויקט.</td>
+              <td><code>Antigravity / Claude Code / Codex / Cursor</code></td>
+              <td><span class="badge b-teal">סטודנט / Pro</span></td>
+            </tr>
+            <tr data-cat="core">
+              <th scope="row">Node.js (v20+ LTS)</th>
+              <td>מריץ את HyperFrames CLI ואת דפדפן ה-Chromium הנסתר לרנדור.</td>
+              <td><code>brew install node</code> או <code>nodejs.org</code></td>
+              <td><span class="badge b-green">חינמי</span></td>
+            </tr>
+            <tr data-cat="core">
+              <th scope="row">FFmpeg &amp; FFprobe</th>
+              <td>מודד אורכי קבצים ו-FPS, מחליק וידאו איטי ב-Optical Flow ובודק עוצמת אודיו (LUFS).</td>
+              <td><code>brew install ffmpeg</code> · <code>winget install Gyan.FFmpeg</code></td>
+              <td><span class="badge b-green">חינמי</span></td>
+            </tr>
+            <tr data-cat="core">
+              <th scope="row">Python 3.10+</th>
+              <td>מריץ סקריפטים קצרים ליצירת קריינות/מוזיקה (API) וניתוח דוחות JSON.</td>
+              <td><code>brew install python</code></td>
+              <td><span class="badge b-green">חינמי</span></td>
+            </tr>
+            <tr data-cat="core">
+              <th scope="row">HyperFrames CLI &amp; Skills</th>
+              <td>מהדר סצנות HTML/CSS/GSAP לסרטון 1080p דטרמיניסטי עם בקרת איכות מובנית.</td>
+              <td><code>npx hyperframes@latest init my_video</code></td>
+              <td><span class="badge b-green">CLI חינמי</span></td>
+            </tr>
+            <tr data-cat="stage0">
+              <th scope="row">Blender 4.x (שלב 0)</th>
+              <td>מידול תלת-ממדי של המכשיר, אנימציית סיבוב 360°, Exploded View וסטילס אולפן.</td>
+              <td><code>blender.org</code> (+ תוסף אופציונלי Blender MCP)</td>
+              <td><span class="badge b-green">חינמי</span></td>
+            </tr>
+            <tr data-cat="stage0">
+              <th scope="row">Veo / Gemini Video (שלב 0)</th>
+              <td>ייצור סרטוני וידאו ריאליסטיים של מטופל וצוות רפואי עם המכשיר על בסיס תמונות רפרנס.</td>
+              <td><code>Google AI Studio / Flow / Vertex AI</code></td>
+              <td><span class="badge b-amber">קרדיטים / חינם</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="cap-audio" class="table-wrapper" style="margin-block-end: 20px;">
+        <table class="tbl-audio">
+          <caption id="cap-audio">בחירת פתרון לקריינות ומוזיקת רקע (בהתאם לתקציב הכיתה)</caption>
+          <thead>
+            <tr>
+              <th scope="col">מסלול</th>
+              <th scope="col">מתאים במיוחד ל</th>
+              <th scope="col">הגדרה נדרשת</th>
+              <th scope="col">יתרונות וחסרונות</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">א. ElevenLabs API <span class="badge b-coral" style="margin-inline-start: 6px;">בשימוש כאן</span></th>
+              <td>איכות שידור גבוהה ביותר לקריינות (<code>eleven_multilingual_v2</code>) + מוזיקה מקורית מותאמת.</td>
+              <td>הגדרת <code>ELEVENLABS_API_KEY</code> ב-<code>~/.zshrc</code></td>
+              <td>אינטונציה טבעית בין משפטים (<code>previous_text</code>/<code>next_text</code>). Music API דורש קרדיטים בתשלום.</td>
+            </tr>
+            <tr>
+              <th scope="row">ב. HyperFrames / HeyGen חינמי</th>
+              <td>סדנאות סטודנטים ללא צורך בכרטיס אשראי או תשלום API.</td>
+              <td>הרצת <code>npx hyperframes auth login</code></td>
+              <td>כולל 3 דקות קריינות בחודש + קטלוג של 10,000+ קטעי מוזיקה ללא זכויות יוצרים.</td>
+            </tr>
+            <tr>
+              <th scope="row">ג. הקלטת סטודנט / Kokoro מקומי</th>
+              <td>עבודה אופליין מלאה, פרטיות מרבית, או קול אותנטי של היזם/ת בפיץ׳.</td>
+              <td>הקלטה בטלפון (<code>.m4a</code>) או <code>npx hyperframes tts</code></td>
+              <td>100% חינמי וללא רשת. הקלטה אנושית ברורה נשמעת מצוין בהצגה למשקיעים ולרופאים!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <span id="verify-cmd-lbl">פקודת בדיקה של 10 שניות לפני תחילת המעבדה</span>
+          <button type="button" class="copy-btn" data-copy-id="verify-cmd">העתקה</button>
+        </div>
+        <pre role="region" aria-labelledby="verify-cmd-lbl" tabindex="0"><code id="verify-cmd">node -v &amp;&amp; ffmpeg -version | head -n 1 &amp;&amp; python3 --version &amp;&amp; npx hyperframes@latest --version</code></pre>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE PERMISSIONS SIMULATOR -->
+    <section class="section reveal" id="permissions" aria-labelledby="h-perm">
+      <div class="section-head">
+        <div class="eyebrow">אבטחה והרשאות עבודה</div>
+        <h2 id="h-perm">אילו הרשאות עובדות הכי טוב? (סימולטור חי)</h2>
+        <p class="lead">
+          סוכני AI מריצים פקודות בתוך Sandbox מאובטח כברירת מחדל. לחצו על כל משימה כדי לראות בדיוק איזו הרשאה נדרשת, למה היא חיונית, ואיזו שגיאה תקבלו אם ההרשאה חסרה.
+        </p>
+      </div>
+
+      <div class="perm-sim">
+        <div class="perm-task-list" role="group" aria-label="בחירת משימה לבדיקת הרשאה">
+          <button type="button" class="perm-task-btn" data-perm-case="local" aria-pressed="true">
+            <div>
+              <div style="font-weight: 800; font-size: 15px;">1. עריכת HTML/SVG והרצת FFmpeg</div>
+              <div style="font-size: 12.5px; color: var(--ink-muted);">בניית סצנות, מדידות ו-Optical Flow</div>
+            </div>
+            <span class="badge b-green">Sandbox</span>
+          </button>
+          <button type="button" class="perm-task-btn" data-perm-case="api" aria-pressed="false">
+            <div>
+              <div style="font-weight: 800; font-size: 15px;">2. קריאה ל-ElevenLabs API / התקנת npx</div>
+              <div style="font-size: 12.5px; color: var(--ink-muted);">יצירת קריינות, מוזיקה או הורדת גופנים</div>
+            </div>
+            <span class="badge b-amber">רשת נקודתית</span>
+          </button>
+          <button type="button" class="perm-task-btn" data-perm-case="gpu" aria-pressed="false">
+            <div>
+              <div style="font-weight: 800; font-size: 15px;">3. הרצת HyperFrames Check / Render</div>
+              <div style="font-size: 12.5px; color: var(--ink-muted);">הפעלת Headless Chrome על Metal/Vulkan GPU</div>
+            </div>
+            <span class="badge b-coral">Host GPU</span>
+          </button>
+          <button type="button" class="perm-task-btn" data-perm-case="keys" aria-pressed="false">
+            <div>
+              <div style="font-weight: 800; font-size: 15px;">4. ניהול מפתחות API ותיקיית עבודה</div>
+              <div style="font-size: 12.5px; color: var(--ink-muted);">מניעת דליפת מפתחות ל-GitHub ולצ׳אט</div>
+            </div>
+            <span class="badge b-teal">היגיינת אבטחה</span>
+          </button>
+        </div>
+
+        <div class="glow-card" aria-live="polite">
+          <div class="perm-zones">
+            <div id="zone-sandbox" class="zone-card z-green active">
+              <div style="font-weight: 800; font-size: 14px;">🛡️ Sandbox מבודד</div>
+              <div style="font-size: 12px; color: var(--ink-muted); margin-block-start: 4px;">גישה לתיקיית הפרויקט בלבד, ללא רשת</div>
+            </div>
+            <div id="zone-network" class="zone-card z-amber">
+              <div style="font-weight: 800; font-size: 14px;">🌐 גישת רשת נקודתית</div>
+              <div style="font-size: 12px; color: var(--ink-muted); margin-block-start: 4px;">אישור לפקודת API בודדת בלבד</div>
+            </div>
+            <div id="zone-host" class="zone-card z-coral">
+              <div style="font-weight: 800; font-size: 14px;">⚡ Host GPU / Chrome</div>
+              <div style="font-size: 12px; color: var(--ink-muted); margin-block-start: 4px;">האצת חומרה ו-IPC לדפדפן</div>
+            </div>
+          </div>
+
+          <h3 id="perm-title" style="margin: 0 0 8px; font-size: 1.2rem;"></h3>
+          <p id="perm-why" style="margin: 0 0 12px; font-size: 14.5px; color: var(--ink-muted);"></p>
+          <div style="display: grid; gap: 10px; font-size: 14px;">
+            <div style="padding: 12px 14px; border-radius: 12px; background: var(--coral-bg); border-inline-start: 4px solid var(--coral);">
+              <strong>מה קורה אם מריצים בהרשאה לא מתאימה: </strong><span id="perm-err"></span>
+            </div>
+            <div style="padding: 12px 14px; border-radius: 12px; background: var(--green-bg); border-inline-start: 4px solid var(--green);">
+              <strong>המלצת עבודה לסטודנטים: </strong><span id="perm-tip"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LIVE OPTICAL-FLOW MOTION LAB -->
+    <section class="section reveal" id="motion-lab" aria-labelledby="h-motion">
+      <div class="motion-lab">
+        <div class="eyebrow" style="color: #8ad3e4;">מעבדת תנועה חיה · לקח אמיתי מהפרויקט</div>
+        <h2 id="h-motion" style="color: #ffffff;">למה סרטוני Veo נראים "קופצניים" — ואיך מחליקים אותם?</h2>
+        <p style="color: #c2dde6; margin: 0; max-inline-size: 72ch;">
+          סרטוני AI כמו Veo מיוצרים ב-<code>24 fps</code>. כשמאטים קליפ כזה ל-<code>0.52×</code> כדי להתאים לקריינות, קצב הפריימים האמיתי צונח ל-<strong>12.5 פריימים בשנייה</strong> והמצלמה מקרטעת. שחקו עם המחוון למטה וראו בעיניים את ההבדל לעומת אינטרפולציית <strong>Optical Flow</strong> של FFmpeg!
+        </p>
+
+        <div class="motion-controls">
+          <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+            <label for="slowmo-slider" style="font-weight: 700; font-size: 14px;">
+              מהירות השמעה (Slow-Mo): <span id="slowmo-val" dir="ltr" style="color: #8ad3e4; font-family: var(--font-mono);">0.52× (12.5 fps)</span>
+            </label>
+            <input id="slowmo-slider" type="range" min="0.4" max="1.0" step="0.04" value="0.52" style="accent-color: #e04232; inline-size: 180px;">
+          </div>
+          <button type="button" class="copy-btn" id="btn-toggle-sim" style="padding: 7px 16px; font-size: 13px;">⏸ השהה סימולציה</button>
+        </div>
+
+        <div class="motion-canvases">
+          <div class="canvas-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: 8px; font-size: 13px; font-weight: 700;">
+              <span>❌ האטה רגילה (הכפלת פריימים)</span>
+              <span id="fps-raw-badge" class="badge b-coral" dir="ltr">12.5 fps</span>
+            </div>
+            <canvas id="canvas-choppy" width="520" height="170" aria-label="סימולציית תנועה קופצנית ללא החלקה"></canvas>
+          </div>
+          <div class="canvas-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: 8px; font-size: 13px; font-weight: 700;">
+              <span>✅ FFmpeg Optical Flow (<code>minterpolate</code>)</span>
+              <span class="badge b-green" dir="ltr">30.0 fps חלק</span>
+            </div>
+            <canvas id="canvas-smooth" width="520" height="170" aria-label="סימולציית תנועה חלקה עם Optical Flow"></canvas>
+          </div>
+        </div>
+
+        <div class="code-wrap" style="margin-block-start: 18px;">
+          <div class="code-bar">
+            <span id="of-cmd-lbl">פקודת FFmpeg המדויקת שהחליקה את סרטון המטופלת ל-30fps 1080p</span>
+            <button type="button" class="copy-btn" data-copy-id="of-cmd">העתקה</button>
+          </div>
+          <pre role="region" aria-labelledby="of-cmd-lbl" tabindex="0"><code id="of-cmd">ffmpeg -y -ss 0 -t 4.85 -i gemini_generated_video_07317c07.mp4 \
+  -vf "setpts=1.88*PTS,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=fdiff,scale=1920:1080:flags=lanczos,unsharp=3:3:0.35:3:3:0.0" \
+  -an -c:v libx264 -crf 16 -preset slow -g 30 -keyint_min 30 -pix_fmt yuv420p -movflags +faststart \
+  triasync_video/assets/video/patient_opening_smooth.mp4</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: INTERACTIVE CASE STUDY SHOWCASE -->
+    <section class="section reveal" id="showcase" aria-labelledby="h-showcase">
+      <div class="section-head">
+        <div class="eyebrow">תוצר אמיתי לדוגמה</div>
+        <h2 id="h-showcase">מקרה הבוחן המלא: מערכת TriaSync</h2>
+        <p class="lead">
+          צפו בסרטון המוכן, השוו בין גרסאות הלוגו, וחקרו את הרנדרים התלת-ממדיים וממשק האחות האמיתי ששולבו בו.
+        </p>
+      </div>
+
+      <div class="showcase-tabs" role="tablist" aria-label="תצוגת תוצרי מקרה הבוחן">
+        <button type="button" class="tab-pill sc-tab" data-sc="video" role="tab" aria-selected="true">🎬 סרטון ההשקה (1080p)</button>
+        <button type="button" class="tab-pill sc-tab" data-sc="brand" role="tab" aria-selected="false">🎨 לוגו ופלטת צבעים</button>
+        <button type="button" class="tab-pill sc-tab" data-sc="gallery" role="tab" aria-selected="false">🧊 רנדרים וממשק אמיתי</button>
+      </div>
+
+      <!-- Tab 1: Video -->
+      <div class="showcase-panel glow-card" data-sc-panel="video">
+        <figure style="margin: 0;">
+          <video
+            controls
+            width="1920"
+            height="1080"
+            poster="site_assets/logo_endcard.jpg"
+            preload="metadata"
+            style="inline-size: 100%; block-size: auto; border-radius: 14px; display: block; background: #071217;"
+          >
+            <source src="triasync_launch_video.mp4" type="video/mp4">
+            הדפדפן שלכם אינו תומך בניגון וידאו מובנה.
+          </video>
+          <figcaption style="margin-block-start: 12px; font-size: 14px; color: var(--ink-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <span><strong>triasync_launch_video.mp4</strong> · 1920×1080 · 30 fps · 56.5 שניות · קריינות ומוזיקה מ-ElevenLabs + החלקת Optical Flow</span>
+            <a href="video_script.md" style="color: var(--teal); font-weight: 700;">קראו את תסריט ההפקה המלא ←</a>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Tab 2: Brand & Palette -->
+      <div class="showcase-panel glow-card" data-sc-panel="brand" hidden>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
+          <figure style="margin: 0; background: var(--surface-2); padding: 14px; border-radius: 16px; border: 1px solid var(--border);">
+            <img src="site_assets/logo_primary.jpg" alt="לוגו ראשי של TriaSync על רקע בהיר" width="1280" height="698" loading="lazy" style="inline-size: 100%; block-size: auto; border-radius: 10px; display: block;">
+            <figcaption style="margin-block-start: 10px; font-size: 13.5px; color: var(--ink-muted);">גרסה בהירה למצגות, אתר ומסמכים (<code>branding/triasync_logo_primary.png</code>)</figcaption>
+          </figure>
+          <figure style="margin: 0; background: var(--surface-2); padding: 14px; border-radius: 16px; border: 1px solid var(--border);">
+            <img src="site_assets/logo_endcard.jpg" alt="כרטיס סיום כהה של TriaSync עם הסלוגן Continuous Care. Every Bed." width="1280" height="698" loading="lazy" style="inline-size: 100%; block-size: auto; border-radius: 10px; display: block;">
+            <figcaption style="margin-block-start: 10px; font-size: 13.5px; color: var(--ink-muted);">כרטיס סיום כהה לווידאו (<code>branding/triasync_logo_endcard.png</code>)</figcaption>
+          </figure>
+        </div>
+
+        <p style="margin: 18px 0 6px; font-size: 14px; font-weight: 700;">פלטת הצבעים שנשלפה ישירות מעיצוב החומרה (לחצו להעתקת קוד Hex):</p>
+        <div class="swatch-row">
+          <button type="button" class="swatch-btn" data-hex="#1E4B5A"><span class="swatch-dot" style="background: #1E4B5A;"></span><span>#1E4B5A · טורקיז קליני עמוק</span></button>
+          <button type="button" class="swatch-btn" data-hex="#7BA9B5"><span class="swatch-dot" style="background: #7BA9B5;"></span><span>#7BA9B5 · סיליקון מרווה</span></button>
+          <button type="button" class="swatch-btn" data-hex="#DE4131"><span class="swatch-dot" style="background: #DE4131;"></span><span>#DE4131 · לחצן קריאה לאחות</span></button>
+          <button type="button" class="swatch-btn" data-hex="#0D1E26"><span class="swatch-dot" style="background: #0D1E26;"></span><span>#0D1E26 · רקע לילה קליני</span></button>
+        </div>
+      </div>
+
+      <!-- Tab 3: Interactive Render Gallery -->
+      <div class="showcase-panel glow-card" data-sc-panel="gallery" hidden>
+        <div class="gallery-stage">
+          <figure style="margin: 0;">
+            <img id="gal-main-img" src="site_assets/exploded_hero.jpg" alt="מבט מפוצץ של רכיבי החומרה בצמיד TriaSync" width="1280" height="720" loading="lazy" style="inline-size: 100%; block-size: auto; border-radius: 14px; display: block; border: 1px solid var(--border);">
+            <figcaption id="gal-main-cap" style="margin-block-start: 10px; font-size: 14px; color: var(--ink-muted);">
+              <strong>Exploded View (סצנה 3):</strong> חושף שכבה אחר שכבה את חיישן ה-PPG האופטי, סוללת Li-Po רפואית, לוח PCB בתקן ISO 13485 עם BLE 5.3 ולחצן Call Nurse.
+            </figcaption>
+          </figure>
+          <div class="gallery-thumbs">
+            <button type="button" class="thumb-btn" data-img="site_assets/exploded_hero.jpg" data-cap="Exploded View (סצנה 3): חושף שכבה אחר שכבה את חיישן ה-PPG האופטי, סוללת Li-Po רפואית, לוח PCB בתקן ISO 13485 ולחצן Call Nurse." aria-pressed="true">
+              <img src="site_assets/exploded_hero.jpg" alt="" width="74" height="46" loading="lazy">
+              <div><div style="font-weight: 700; font-size: 13.5px;">פירוק חומרה (Explode)</div><div style="font-size: 12px; color: var(--ink-muted);">רנדר Blender 1080p</div></div>
+            </button>
+            <button type="button" class="thumb-btn" data-img="site_assets/console_ui.jpg" data-cap="ממשק תחנת האחיות האמיתי (סצנה 5A): מוצג בשלמותו עם טבעות הדגשה מונפשות על התראת ירידת סטורציה (88%) ולחיצת קריאה ממיטה 07." aria-pressed="false">
+              <img src="site_assets/console_ui.jpg" alt="" width="74" height="46" loading="lazy">
+              <div><div style="font-weight: 700; font-size: 13.5px;">דשבורד האחיות (UI אמיתי)</div><div style="font-size: 12px; color: var(--ink-muted);">לעולם לא ממציאים ממשק מזויף</div></div>
+            </button>
+            <button type="button" class="thumb-btn" data-img="site_assets/hero_front.jpg" data-cap="מבט מערכת מלא (סצנה 4 ו-6): שילוב הצמיד האלחוטי ותחנת הניטור על דלפק האחיות — משמש כמעבר חלק לכרטיס הסיום." aria-pressed="false">
+              <img src="site_assets/hero_front.jpg" alt="" width="74" height="46" loading="lazy">
+              <div><div style="font-weight: 700; font-size: 13.5px;">תמונת Hero מערכתית</div><div style="font-size: 12px; color: var(--ink-muted);">צמיד + תחנת טלמטריה</div></div>
+            </button>
+            <button type="button" class="thumb-btn" data-img="site_assets/wristband_closeup.jpg" data-cap="תקריב סטודיו לצמיד: מדגיש את צג ה-LCD הקריא ואת הלחצן האדום הבולט שנגיש למטופל בלחיצה אחת בלי חוטים." aria-pressed="false">
+              <img src="site_assets/wristband_closeup.jpg" alt="" width="74" height="46" loading="lazy">
+              <div><div style="font-weight: 700; font-size: 13.5px;">תקריב סטודיו לצמיד</div><div style="font-size: 12px; color: var(--ink-muted);">ארגונומיה ולחצן חירום</div></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: TROUBLESHOOTING ACCORDION -->
+    <section class="section reveal" id="fixes" aria-labelledby="h-fixes">
+      <div class="section-head" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px;">
+        <div>
+          <div class="eyebrow">ניסיון מהשטח</div>
+          <h2 id="h-fixes">תקלות נפוצות בכיתה ופתרונות מידיים</h2>
+          <p class="lead">כל אחת מהתקלות הבאות הופיעה בזמן אמת בבניית הפרויקט — שמרו את הטבלה הזו פתוחה במהלך המעבדה.</p>
+        </div>
+        <button type="button" id="btn-toggle-all" commandfor="fix-accordion" command="--toggle-all" aria-expanded="false" class="icon-btn toggle-all-btn">
+          <span class="lbl-open">פתח הכל</span>
+          <span class="lbl-close">סגור הכל</span>
+        </button>
+      </div>
+
+      <section class="accordion" id="fix-accordion" aria-labelledby="h-fixes">
+        <details>
+          <summary>הבדיקה או הרנדור נכשלים עם השגיאה: <code>Requesting main frame too early!</code></summary>
+          <div class="acc-body">
+            <p><strong>הסיבה:</strong> Chromium הנסתר הופעל בתוך ה-Sandbox של מערכת ההפעלה, שחוסם גישה לפורטי Mach/IPC ולכרטיס המסך.</p>
+            <p><strong>הפתרון:</strong> אשרו לסוכן להריץ את פקודות <code>hyperframes check</code>, <code>snapshot</code> ו-<code>render</code> מחוץ ל-Sandbox (גישת Host GPU).</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>סקריפט הקריינות של ElevenLabs מחזיר <code>HTTP Error 403: Forbidden</code></summary>
+          <div class="acc-body">
+            <p><strong>הסיבה:</strong> ה-Sandbox חוסם תקשורת אינטרנט יוצאת (או שמשתנה הסביבה <code>ELEVENLABS_API_KEY</code> לא הוגדר).</p>
+            <p><strong>הפתרון:</strong> בדקו שהמפתח קיים בסביבה ואשרו גישת רשת נקודתית אך ורק להרצת סקריפט יצירת האודיו.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>סרטון ה-Veo מקרטע ליד הרנדרים החלקים של Blender</summary>
+          <div class="acc-body">
+            <p><strong>הסיבה:</strong> סרטון 24 fps שהואט ל-0.52× בתוך ציר זמן של 30 fps יוצר הכפלת פריימים (12.5 fps בפועל).</p>
+            <p><strong>הפתרון:</strong> העבירו את הקליפ ב-FFmpeg עם <code>minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1</code> ושלבו אותו ב-<code>data-playback-rate="1"</code>.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>הסרטון המרונדר יצא אילם לגמרי (בלי קריינות ובלי מוזיקה)</summary>
+          <div class="acc-body">
+            <p><strong>הסיבה:</strong> המיקסר של HyperFrames מתעלם מתגיות <code>&lt;audio&gt;</code> שאין להן מאפיין <code>id</code> ייחודי.</p>
+            <p><strong>הפתרון:</strong> תנו לכל תגית אודיו מזהה ברור (למשל <code>id="audio-vo-01"</code>) וודאו 0 התראות אודיו ב-<code>hyperframes check</code>.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>אזהרות איכות: <code>text_below_floor</code> או <code>first_frame_empty</code></summary>
+          <div class="acc-body">
+            <p><strong>הסיבה:</strong> טקסט קטן מ-28px אינו קריא בסמארטפון; וכניסת fade-in משחור בפריים 0 יוצרת תמונה ממוזערת (thumbnail) שחורה.</p>
+            <p><strong>הפתרון:</strong> הגדילו כותרות משנה ל-28px לפחות (ותייגו תגיות דקורטיביות זעירות ב-<code>data-layout-ignore="true"</code>), והתחילו את סרטון הפתיחה ב-<code>opacity: 1</code> כבר בשנייה 0.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>שגיאת Lint: <code>gsap_css_transform_conflict</code> או <code>gsap_animates_clip_element</code></summary>
+          <div class="acc-body">
+            <p><strong>הסיבה:</strong> הגדרת CSS <code>transform</code> על אלמנט ש-GSAP מנפיש, או הנפשת <code>visibility</code> ישירות על אלמנט <code>class="clip"</code>.</p>
+            <p><strong>הפתרון:</strong> מרכזו אלמנטים עם Flexbox/Grid (ולא <code>translate(-50%, -50%)</code>), השתמשו תמיד ב-<code>tl.fromTo(...)</code>, והנפישו אלמנט ילד פנימי בתוך ה-<code>.clip</code>.</p>
+          </div>
+        </details>
+      </section>
+    </section>
+
+    <!-- SECTION 7: GAMIFIED LAB CHECKLIST -->
+    <section class="section reveal" id="checklist" aria-labelledby="h-check">
+      <div class="section-head">
+        <div class="eyebrow">מעקב הגשה לסטודנטים</div>
+        <h2 id="h-check">צ׳קליסט אינטראקטיבי להשלמת המעבדה</h2>
+        <p class="lead">סמנו כל אבן דרך שהשלמתם בפרויקט שלכם — ההתקדמות נשמרת אוטומטית בדפדפן.</p>
+      </div>
+
+      <div class="checklist-layout">
+        <aside class="ring-card" aria-label="מד התקדמות במעבדה">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120" width="156" height="156" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--surface-2)" stroke-width="11"></circle>
+              <circle id="ring-bar" cx="60" cy="60" r="50" fill="none" stroke="#1d5c6e" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset 0.4s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;"></circle>
+            </svg>
+            <div class="ring-center">
+              <div id="ring-pct" class="ring-pct">0%</div>
+              <div id="ring-count" class="ring-count">0 / 10 הושלמו</div>
+            </div>
+          </div>
+          <div id="ring-status" style="font-weight: 700; font-size: 14px; margin-block-end: 14px; color: var(--teal-strong);">מוכנים לצאת לדרך!</div>
+          <button type="button" class="icon-btn" id="btn-reset-check" style="inline-size: 100%; justify-content: center;">איפוס צ׳קליסט</button>
+        </aside>
+
+        <ul class="check-items" id="lab-checklist">
+          <li><label><input type="checkbox" data-k="1"><span><strong>1. סביבת עבודה מוכנה:</strong> Node.js, FFmpeg/FFprobe, Python 3 ו-HyperFrames CLI מאומתים בטרמינל.</span></label></li>
+          <li><label><input type="checkbox" data-k="2"><span><strong>2. נכסים ממופים:</strong> כל סרטון נבדק ב-<code>ffprobe</code> (אורך מדויק, רזולוציה ו-FPS).</span></label></li>
+          <li><label><input type="checkbox" data-k="3"><span><strong>3. מיתוג ולוגו:</strong> שם מוצר קליט, סלוגן, פלטת צבעים תואמת חומרה, ולוגו PNG + SVG שמורים ב-<code>branding/</code>.</span></label></li>
+          <li><label><input type="checkbox" data-k="4"><span><strong>4. תסריט AV מאושר:</strong> תסריט ~55 שניות (~120 מילים) שמסביר את המוצר, התועלת למטופל והערך לבית החולים.</span></label></li>
+          <li><label><input type="checkbox" data-k="5"><span><strong>5. אודיו לפני וידאו:</strong> קריינות נפרדת לכל סצנה + מוזיקת רקע נוצרו ונמדדו ב-<code>ffprobe</code>.</span></label></li>
+          <li><label><input type="checkbox" data-k="6"><span><strong>6. קומפוזיציה מודולרית:</strong> <code>index.html</code> + סצנות נפרדות עם GSAP מקומי, גופנים ומזהי <code>id</code> לכל אודיו.</span></label></li>
+          <li><label><input type="checkbox" data-k="7"><span><strong>7. בדיקה אוטומטית נקייה:</strong> <code>hyperframes check --json</code> עובר עם 0 שגיאות ו-0 אזהרות.</span></label></li>
+          <li><label><input type="checkbox" data-k="8"><span><strong>8. ביקורת פריימים בעין:</strong> Snapshots נבדקו — פריים 0 לא שחור, אין חפיפות טקסט על UI, והגופנים קריאים בנייד.</span></label></li>
+          <li><label><input type="checkbox" data-k="9"><span><strong>9. תנועה חלקה:</strong> כל קליפ Veo 24fps שהואט הוחלק ל-30fps 1080p באמצעות FFmpeg <code>minterpolate</code>.</span></label></li>
+          <li><label><input type="checkbox" data-k="10"><span><strong>10. סרטון סופי מאומת:</strong> MP4 ב-1080p רונדר, נמדד ב-<code>ebur128</code> (True Peak מתחת ל-<code>-1 dBFS</code>) ונצפה מהתחלה ועד הסוף.</span></label></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>חדשנות ברפואה (Innovation in Medicine)</strong> · מדריך מעבדה להשקת מכשור רפואי</div>
+    <div>
+      <a href="https://github.com/Chlodomer/Innovation-in-Medicine" style="color: var(--teal); font-weight: 700; text-decoration: none;">מאגר הקוד והקבצים ב-GitHub ↗</a>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite">הועתק ללוח!</div>
+
+  <script>
+    // 1. Toast helper
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    const showToast = (msg) => {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    };
+
+    // 2. Two-state Dark/Light mode toggle (modern-web-guidance compliant)
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    const osDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const getRenderedScheme = () => {
+      const stored = colorSchemeMeta.content;
+      if (stored === "light" || stored === "dark") return stored;
+      return osDarkQuery.matches ? "dark" : "light";
+    };
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const target = getRenderedScheme() === "dark" ? "light" : "dark";
+      const systemScheme = osDarkQuery.matches ? "dark" : "light";
+      try {
+        if (target === systemScheme) {
+          localStorage.removeItem("color-scheme");
+          colorSchemeMeta.content = "light dark";
+        } else {
+          localStorage.setItem("color-scheme", target);
+          colorSchemeMeta.content = target;
+        }
+      } catch {
+        colorSchemeMeta.content = target;
+      }
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "color-scheme") {
+        colorSchemeMeta.content = e.newValue ?? "light dark";
+      }
+    });
+
+    document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+    // 3. Reading scroll progress bar
+    const progressBar = document.getElementById("scroll-progress-bar");
+    const updateScrollProgress = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      progressBar.style.inlineSize = `${pct}%`;
+    };
+    window.addEventListener("scroll", updateScrollProgress, { passive: true });
+    updateScrollProgress();
+
+    // 4. Reveal on scroll + subtle card cursor spotlight
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add("is-visible");
+          revealObs.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll(".reveal").forEach((el) => revealObs.observe(el));
+
+    document.querySelectorAll(".glow-card").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // 5. Animated Hero ECG / PPG Telemetry Canvas
+    const heroCanvas = document.getElementById("hero-ecg");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (heroCanvas) {
+      const ctx = heroCanvas.getContext("2d");
+      let w = 0, h = 0, phase = 0;
+
+      const resizeHero = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = heroCanvas.clientWidth;
+        h = heroCanvas.clientHeight;
+        heroCanvas.width = w * dpr;
+        heroCanvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resizeHero();
+      window.addEventListener("resize", resizeHero);
+
+      const ecgSample = (t) => {
+        const m = ((t % 1) + 1) % 1;
+        if (m < 0.1) return Math.sin((m / 0.1) * Math.PI) * 0.14;
+        if (m > 0.16 && m < 0.2) return -0.18;
+        if (m >= 0.2 && m < 0.24) return Math.sin(((m - 0.2) / 0.04) * Math.PI) * 1.0;
+        if (m >= 0.24 && m < 0.28) return -0.28;
+        if (m > 0.36 && m < 0.52) return Math.sin(((m - 0.36) / 0.16) * Math.PI) * 0.26;
+        return 0;
+      };
+
+      const drawHeroEcg = () => {
+        ctx.clearRect(0, 0, w, h);
+
+        // Subtle clinical grid
+        ctx.strokeStyle = "rgba(123, 169, 181, 0.08)";
+        ctx.lineWidth = 1;
+        const step = 44;
+        for (let x = 0; x < w; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        // Primary ECG trace
+        const baseY = h * 0.72;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 3) {
+          const val = ecgSample(x / 230 - phase * 0.35);
+          const y = baseY - val * 58;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "rgba(102, 184, 204, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Secondary PPG soft wave
+        const baseY2 = h * 0.26;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 4) {
+          const t = x / 170 - phase * 0.22;
+          const y = baseY2 - (Math.sin(t * Math.PI * 2) * 14 + Math.sin(t * Math.PI * 4) * 5);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "rgba(224, 66, 50, 0.32)";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        if (!reducedMotion) {
+          phase += 0.012;
+          requestAnimationFrame(drawHeroEcg);
+        }
+      };
+      drawHeroEcg();
+    }
+
+    // 6. Interactive 7-Stage Pipeline Data & Controller
+    const STAGE_DATA = {
+      1: {
+        eyebrow: "שלב 1 מתוך 7 · כ-5 דקות",
+        heading: "מיפוי נכסים ומדידה טכנית (Asset Audit)",
+        perm: "Sandbox אוטומטי",
+        permClass: "b-green",
+        time: "~5 דקות",
+        input: "סרטוני Veo, אנימציות Blender (360° ו-Explode), רנדרים וטקסטורות UI בתיקיית הפרויקט.",
+        process: "סריקת כל קובץ עם ffprobe וצפייה חזותית בטקסטורות הממשק והמעגל המודפס.",
+        output: "טבלת נכסים מדויקת (אורך, רזולוציה ו-FPS) ורשימת יכולות אמיתיות של המכשיר.",
+        why: [
+          "מונע ניחושים לגבי אורכי קליפים ומוודא שכל משפט בתסריט מבוסס על מה שרואים בפועל.",
+          "מאתר מראש פערים טכניים כמו הבדלי FPS (24 מול 30) או תוויות אב-טיפוס זמניות ברנדרים."
+        ],
+        done: [
+          "יודעים בדיוק כמה שניות יש בכל קליפ ובאיזה קצב פריימים הוא צולם.",
+          "מזהים אילו נתונים קליניים מופיעים על המסך (דופק, SpO₂, חום עור, התראות מיטה)."
+        ],
+        codeTitle: "פקודת סריקה אחידה לכל הסרטונים בתיקייה",
+        code: `for f in *.mp4 blender_render/*.mp4; do\n  echo "=== $f ==="\n  ffprobe -v error -show_entries format=duration -show_entries stream=codec_type,width,height,r_frame_rate "$f"\ndone`
+      },
+      2: {
+        eyebrow: "שלב 2 מתוך 7 · כ-10 דקות",
+        heading: "שם מוצר ומערכת מיתוג ולוגו (Brand & Logo)",
+        perm: "יצירת תמונות + SVG",
+        permClass: "b-teal",
+        time: "~10 דקות",
+        input: "תיאור המוצר הקליני וצבעי החומרה הפיזית מהרנדרים התלת-ממדיים.",
+        process: "גיבוש שם בן 2 הברות (TriaSync), סלוגן קצר וייצור לוגו בהיר, כרטיס סיום כהה ו-SVG וקטורי.",
+        output: "תיקיית branding/ עם PNG בהיר, כרטיס סיום 16:9 כהה וקבצי SVG שקופים.",
+        why: [
+          "הופך אב-טיפוס טכני ('ER Vital-Sync') למותג רפואי משכנע שמרגיש כמו מוצר אמיתי.",
+          "שליפת צבעים ישירות מהחומרה (#1E4B5A, #7BA9B5, #DE4131) מייצרת אחידות ויזואלית מושלמת."
+        ],
+        done: [
+          "קיימים קובצי PNG ברזולוציה גבוהה למצגת ולווידאו + קובצי SVG חדים לכל גודל.",
+          "אין שגיאות כתיב בלוגו והסמל מזכיר מיד את הצמיד, גל הדופק ולחצן הקריאה."
+        ],
+        codeTitle: "פרומפט מומלץ לסטודנטים ליצירת שם, לוגו ותסריט",
+        code: `Inspect all videos, 3D renders, and UI textures in this folder. Propose a memorable 2-syllable medtech brand name and generate a clean logo (light PNG, 16:9 dark end-card PNG, and transparent SVG matching our hardware colors).`
+      },
+      3: {
+        eyebrow: "שלב 3 מתוך 7 · כ-10 דקות",
+        heading: "תסריט AV מתוזמן ונרטיב קליני (Video Script)",
+        perm: "Sandbox אוטומטי",
+        permClass: "b-green",
+        time: "~10 דקות",
+        input: "מפת הנכסים משלב 1 והמיתוג משלב 2.",
+        process: "בניית קשת סיפור בת 6 פעימות: בעיה במיון ← חשיפת המוצר ← חומרה מבפנים ← תועלת למטופל ← תועלת לבית החולים ← סגירה.",
+        output: "קובץ video_script.md עם כ-120 מילים מדוברות (~55 שניות), חלוקת סצנות וכותרות מסך.",
+        why: [
+          "קצב קריינות מקצועי הוא 135–145 מילים בדקה — תסריט ארוך מדי גורם לדיבור לחוץ ומהיר מדי.",
+          "כותבים לקריינות ביטויים שנשמעים טבעי ('blood oxygen') בעוד שעל המסך מציגים 'SpO₂'."
+        ],
+        done: [
+          "כל אחד מ-4 קליפי הווידאו משובץ בדיוק בסצנה שמשרתת את הסיפור.",
+          "התסריט אושר לפני שמבזבזים קרדיטים של קריינות או בונות אנימציות."
+        ],
+        codeTitle: "תקציב מילים מומלץ לסרטון השקה בן ~55 שניות",
+        code: `Scene 1 (בעיית המלר"ד):       ~20 words  (8–9s)\nScene 2 (הכירו את המוצר):     ~22 words  (8–9s)\nScene 3 (חומרה מבפנים):       ~25 words  (13–14s)\nScene 4 (חוויית המטופל):      ~22 words  (7–8s)\nScene 5 (תועלת לבית החולים):  ~27 words  (11–12s)\nScene 6 (סלוגן וסגירה):       ~5 words   (5–6s)`
+      },
+      4: {
+        eyebrow: "שלב 4 מתוך 7 · כ-10 דקות",
+        heading: "קריינות ומוזיקה תחילה — 'הקול הוא השעון'",
+        perm: "גישת רשת נקודתית (API)",
+        permClass: "b-amber",
+        time: "~10 דקות",
+        input: "טקסט הקריינות המחולק ל-6 סצנות + מפתח ELEVENLABS_API_KEY (או HeyGen חינמי / הקלטה עצמית).",
+        process: "ייצור קובץ MP3 נפרד לכל סצנה (עם previous_text ו-next_text לרצף טבעי) + פסקול אינסטרומנטלי בן 60 שניות.",
+        output: "קבצי voice/vo_01..06.mp3, קובץ music/bgm.mp3 וטבלת אורכים מדויקת באלפיות שנייה.",
+        why: [
+          "בסרטון מקוריין, אורך הקול קובע את אורך הסצנות — לא להפך. כך שום משפט לא נקטע באמצע.",
+          "מוזיקת רקע אינסטרומנטלית רגועה (~72–76 BPM) בעוצמה של 0.16 מעניקה תחושה קולנועית בלי להפריע לקריין."
+        ],
+        done: [
+          "כל קובץ אודיו נמדד ב-ffprobe ואורך הסרטון הכולל (56.5s) נגזר במדויק מסכום הסצנות.",
+          "מפתח ה-API נקרא ממשתנה סביבה בלבד ואינו שמור בשום קובץ קוד."
+        ],
+        codeTitle: "מדידת אורכים מדויקים של כל קבצי הקריינות והמוזיקה",
+        code: `for f in triasync_video/assets/voice/*.mp3 triasync_video/assets/music/*.mp3; do\n  echo "$f: $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")s"\ndone`
+      },
+      5: {
+        eyebrow: "שלב 5 מתוך 7 · כ-15 דקות",
+        heading: "הרכבת הסצנות ב-HyperFrames (HTML + CSS + GSAP)",
+        perm: "Sandbox אוטומטי",
+        permClass: "b-green",
+        time: "~15 דקות",
+        input: "נכסי הווידאו, התמונות, הלוגו, קבצי האודיו המדודים ותזמוני הסצנות.",
+        process: "בניית index.html ראשי (ערוץ סצנות, ערוץ קריינות, ערוץ מוזיקה) + קובץ HTML מודולרי נפרד לכל סצנה.",
+        output: "פרויקט triasync_video/ מלא, דטרמיניסטי, שניתן לערוך בקוד או באפליקציית HyperFrames.",
+        why: [
+          "שמירת GSAP וגופנים מקומית בתיקיית assets/ מבטיחה שהרנדור לעולם לא ייתקע בגלל רשת.",
+          "הצגת הדשבורד האמיתי (console_ui.png) עם הדגשות חיות משדרת אמינות קלינית — לעולם לא ממציאים UI מזויף."
+        ],
+        done: [
+          "לכל תגית <audio> יש id ייחודי (אחרת הסרטון ירונדר ללא קול).",
+          "כל האנימציות משתמשות ב-tl.fromTo() ונמצאות בתוך אזור הבטיחות (90%) בגודל גופן 28px ומעלה."
+        ],
+        codeTitle: "5 כללי ברזל לקומפוזיציית HyperFrames תקינה",
+        code: `1. Sub-scenes live inside <template> with styles + script included\n2. Register window.__timelines["<scene_id>"] = gsap.timeline({ paused: true })\n3. Use tl.fromTo(...) — never mix CSS transform with GSAP transforms\n4. Every <audio> MUST have a unique id="..." to enter the mix\n5. Keep Frame 0 visible (opacity: 1) for a crisp social thumbnail`
+      },
+      6: {
+        eyebrow: "שלב 6 מתוך 7 · כ-15 דקות",
+        heading: "בקרת איכות אוטומטית, ביקורת פריימים והחלקת תנועה",
+        perm: "Host GPU + Sandbox",
+        permClass: "b-coral",
+        time: "~15 דקות",
+        input: "פרויקט HyperFrames בנוי מוכן לבדיקה.",
+        process: "הרצת hyperframes check --json, צילום Snapshots ברגעי מפתח, ותיקון קליפים מקרטעים ב-FFmpeg Optical Flow.",
+        output: "דוח בדיקה נקי (0 שגיאות, 0 אזהרות), פריימים מאומתים בעין ווידאו 30fps חלק לחלוטין.",
+        why: [
+          "הבדיקה האוטומטית תופסת ניגודיות נמוכה, גופנים קטנים מדי לנייד ופריים פתיחה שחור.",
+          "בדיקת Snapshots בעין תפסה אצלנו כותרת שגלשה על סרגל הדשבורד — בעיה שקל לתקן בדקה לפני הרנדור!"
+        ],
+        done: [
+          "כל 7 המדדים ב-check עוברים ב-0 שגיאות ו-0 אזהרות.",
+          "סרטוני Veo שהואטו הוחלקו ל-30fps 1080p ללא עיוותים על ידיים או משקופים."
+        ],
+        codeTitle: "הרצת בקרת איכות וצילומי מפתח (נדרשת גישת Host GPU)",
+        code: `cd triasync_video\nnpx hyperframes check --json\nnpx hyperframes snapshot --at 0,15,26,37.8,42.2,48.5,54 --out /tmp/snaps`
+      },
+      7: {
+        eyebrow: "שלב 7 מתוך 7 · כ-5 דקות",
+        heading: "רנדור סופי ב-1080p ואימות אודיו לשידור",
+        perm: "Host GPU (רנדור)",
+        permClass: "b-coral",
+        time: "~5 דקות",
+        input: "פרויקט מאומת שעבר את כל בדיקות שלב 6.",
+        process: "ייצוא MP4 באיכות גבוהה (CRF 16, 30fps) על גבי ה-GPU, ולאחר מכן מדידת עוצמת שמע (LUFS / True Peak).",
+        output: "קובץ triasync_launch_video.mp4 מוכן להקרנה בכיתה, לשליחה למשקיעים ולהטמעה באתר.",
+        why: [
+          "מדידת ebur128 מבטיחה שאין עיוותי עוצמה (Clipping) ושהסאונד נשמע מאוזן גם בטלפון וגם באולם הרצאות.",
+          "צפייה והאזנה אנושית אחת בסוף היא תמיד השער האחרון לאיכות!"
+        ],
+        done: [
+          "הקובץ בפורמט H.264 + AAC 48kHz סטריאו, True Peak נמוך מ--1 dBFS (אצלנו -3.4 dBFS).",
+          "הפרויקט והסרטון הועלו ל-GitHub Pages ונגישים לכל סטודנט בקישור אחד."
+        ],
+        codeTitle: "פקודת הרנדור הסופי ובדיקת עוצמת השמע",
+        code: `cd triasync_video && npx hyperframes render --output "../triasync_launch_video.mp4" --fps 30\nffmpeg -i ../triasync_launch_video.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -n 15`
+      }
+    };
+
+    let currentStage = 1;
+    const stagePills = Array.from(document.querySelectorAll(".stage-pill"));
+
+    const selectStage = (n) => {
+      currentStage = Math.min(7, Math.max(1, Number(n)));
+      const d = STAGE_DATA[currentStage];
+      document.getElementById("sp-eyebrow").textContent = d.eyebrow;
+      document.getElementById("sp-heading").textContent = d.heading;
+      const pb = document.getElementById("sp-perm-badge");
+      pb.textContent = d.perm;
+      pb.className = `badge ${d.permClass}`;
+      document.getElementById("sp-time-badge").textContent = d.time;
+      document.getElementById("sp-input").textContent = d.input;
+      document.getElementById("sp-process").textContent = d.process;
+      document.getElementById("sp-output").textContent = d.output;
+      document.getElementById("sp-code-title").textContent = d.codeTitle;
+      document.getElementById("sp-code").textContent = d.code;
+      document.getElementById("sp-counter").textContent = `שלב ${currentStage} / 7`;
+
+      const fillList = (id, arr) => {
+        const ul = document.getElementById(id);
+        ul.replaceChildren(...arr.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+      };
+      fillList("sp-why", d.why);
+      fillList("sp-done", d.done);
+
+      stagePills.forEach((p) => p.setAttribute("aria-pressed", String(Number(p.dataset.stage) === currentStage)));
+      document.getElementById("btn-prev-stage").disabled = currentStage === 1;
+      document.getElementById("btn-next-stage").disabled = currentStage === 7;
+    };
+
+    stagePills.forEach((p) => p.addEventListener("click", () => selectStage(p.dataset.stage)));
+    document.getElementById("btn-prev-stage").addEventListener("click", () => selectStage(currentStage - 1));
+    document.getElementById("btn-next-stage").addEventListener("click", () => selectStage(currentStage + 1));
+    selectStage(1);
+
+    // 7. Install table filter
+    const filterBtns = Array.from(document.querySelectorAll(".filter-tool"));
+    const installRows = Array.from(document.querySelectorAll("#install-tbody tr"));
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const f = btn.dataset.filter;
+        filterBtns.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+        installRows.forEach((r) => {
+          r.hidden = f !== "all" && r.dataset.cat !== f;
+        });
+      });
+    });
+
+    // 8. Interactive Permissions Simulator
+    const PERM_CASES = {
+      local: {
+        zone: "zone-sandbox",
+        title: "סביבת Sandbox מבודדת — הפעלה אוטומטית ובטוחה",
+        why: "קריאת קבצים בתיקיית הפרויקט, כתיבת HTML/CSS/SVG והרצת FFmpeg/FFprobe אינם זקוקים לאינטרנט או להרשאות מערכת.",
+        err: "אין שום בעיה — הכול רץ חלק בתוך ה-Sandbox בלי לסכן תיקיות אחרות במחשב.",
+        tip: "אפשרו הרצה אוטומטית לפקודות מקומיות בתוך תיקיית הפרויקט כדי לייצר קצב עבודה מהיר ובטוח בכיתה."
+      },
+      api: {
+        zone: "zone-network",
+        title: "אישור גישת רשת נקודתית — רק לקריאות API",
+        why: "ה-Sandbox חוסם תקשורת HTTPS יוצאת כברירת מחדל כדי למנוע זליגת מידע, ולכן קריאה ל-ElevenLabs או הורדת חבילות npx ראשונית נחסמת.",
+        err: "תתקבל שגיאת HTTP Error 403: Forbidden מפרוקסי ה-Sandbox.",
+        tip: "רכזו את כל קריאות ה-API לסקריפט Python קצר וברור (generate_audio.py) ואשרו הרצה חיצונית רק עבורו."
+      },
+      gpu: {
+        zone: "zone-host",
+        title: "גישת Host GPU / Headless Chrome — נדרשת לבדיקה ורנדור",
+        why: "HyperFrames מפעיל Chrome נסתר עם האצת חומרה (Apple Metal / Vulkan) שדורשת פורטי IPC של מערכת ההפעלה.",
+        err: "Chromium יקרוס מיד עם השגיאה 'Requesting main frame too early!' או יעבור ל-Software GPU איטי.",
+        tip: "אשרו הרצה מחוץ ל-Sandbox עבור hyperframes check, snapshot ו-render — כך דקת וידאו 1080p תתרונדר בפחות מדקה."
+      },
+      keys: {
+        zone: "zone-sandbox",
+        title: "היגיינת מפתחות API ובידוד תיקיית עבודה",
+        why: "סטודנטים נוטים להדביק מפתחות API בקוד או להעלות אותם בטעות ל-GitHub ציבורי (שסורק וחוסם מפתחות מיד).",
+        err: "חשיפת מפתח עלולה לגרום לשימוש לא מורשה בקרדיטים של הסטודנט או המעבדה.",
+        tip: "שמרו export ELEVENLABS_API_KEY ב-~/.zshrc בלבד, קבעו תקרת שימוש חודשית ב-ElevenLabs, והוסיפו .env ל-.gitignore."
+      }
+    };
+
+    const permBtns = Array.from(document.querySelectorAll(".perm-task-btn"));
+    const selectPerm = (key) => {
+      const c = PERM_CASES[key];
+      document.querySelectorAll(".zone-card").forEach((z) => z.classList.toggle("active", z.id === c.zone));
+      document.getElementById("perm-title").textContent = c.title;
+      document.getElementById("perm-why").textContent = c.why;
+      document.getElementById("perm-err").textContent = c.err;
+      document.getElementById("perm-tip").textContent = c.tip;
+      permBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.permCase === key)));
+    };
+    permBtns.forEach((b) => b.addEventListener("click", () => selectPerm(b.dataset.permCase)));
+    selectPerm("local");
+
+    // 9. Interactive Motion Comparison Lab (12.5fps vs 30fps Optical Flow)
+    const cChoppy = document.getElementById("canvas-choppy");
+    const cSmooth = document.getElementById("canvas-smooth");
+    const slider = document.getElementById("slowmo-slider");
+    const slowmoVal = document.getElementById("slowmo-val");
+    const rawBadge = document.getElementById("fps-raw-badge");
+    const btnSim = document.getElementById("btn-toggle-sim");
+
+    let simPlaying = !reducedMotion;
+    let simRate = 0.52;
+    let simStart = performance.now();
+
+    const updateRateUI = () => {
+      const eff = (24 * simRate).toFixed(1);
+      slowmoVal.textContent = `${simRate.toFixed(2)}× (${eff} fps)`;
+      rawBadge.textContent = `${eff} fps`;
+    };
+    updateRateUI();
+
+    slider.addEventListener("input", () => {
+      simRate = parseFloat(slider.value);
+      updateRateUI();
+    });
+
+    btnSim.addEventListener("click", () => {
+      simPlaying = !simPlaying;
+      btnSim.textContent = simPlaying ? "⏸ השהה סימולציה" : "▶ הפעל סימולציה";
+    });
+
+    const drawHallwayFrame = (ctx, tSec, labelColor) => {
+      const w = 520, h = 170;
+      ctx.fillStyle = "#08171e";
+      ctx.fillRect(0, 0, w, h);
+
+      // Moving architectural corridor pillars to make frame judder unmistakable
+      const offset = (tSec * 125) % 90;
+      ctx.fillStyle = "rgba(123, 169, 181, 0.14)";
+      for (let x = -90; x < w + 90; x += 90) {
+        ctx.fillRect(x - offset, 18, 22, h - 36);
+      }
+
+      // Floor horizon line
+      ctx.strokeStyle = "rgba(123, 169, 181, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, h - 26);
+      ctx.lineTo(w, h - 26);
+      ctx.stroke();
+
+      // Gliding ER Wearable Wristband beacon across corridor
+      const xPos = ((tSec * 145) % (w + 90)) - 45;
+      const yPos = h * 0.52 + Math.sin(tSec * 3.1) * 8;
+
+      ctx.fillStyle = "#7ba9b5";
+      ctx.beginPath();
+      ctx.roundRect(xPos - 28, yPos - 22, 56, 44, 12);
+      ctx.fill();
+
+      ctx.fillStyle = "#0e222b";
+      ctx.beginPath();
+      ctx.roundRect(xPos - 21, yPos - 15, 42, 30, 7);
+      ctx.fill();
+
+      ctx.fillStyle = "#e04232";
+      ctx.beginPath();
+      ctx.roundRect(xPos - 15, yPos + 1, 30, 10, 4);
+      ctx.fill();
+
+      ctx.fillStyle = labelColor;
+      ctx.fillRect(xPos - 14, yPos - 10, 28, 6);
+    };
+
+    const choppyCtx = cChoppy.getContext("2d");
+    const smoothCtx = cSmooth.getContext("2d");
+    let simElapsed = 0;
+    let lastTs = performance.now();
+
+    const tickSim = (now) => {
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      if (simPlaying) simElapsed += dt;
+
+      const rawFps = Math.max(4, 24 * simRate);
+      const quantizedT = Math.floor(simElapsed * rawFps) / rawFps;
+      const smoothT = Math.floor(simElapsed * 30) / 30;
+
+      drawHallwayFrame(choppyCtx, quantizedT, "#f87171");
+      drawHallwayFrame(smoothCtx, smoothT, "#4ade80");
+      requestAnimationFrame(tickSim);
+    };
+    requestAnimationFrame(tickSim);
+
+    // 10. Showcase Tabs + Gallery + Color Swatches
+    const scTabs = Array.from(document.querySelectorAll(".sc-tab"));
+    const scPanels = Array.from(document.querySelectorAll(".showcase-panel"));
+    scTabs.forEach((t) => {
+      t.addEventListener("click", () => {
+        const key = t.dataset.sc;
+        scTabs.forEach((b) => b.setAttribute("aria-selected", String(b === t)));
+        scPanels.forEach((p) => { p.hidden = p.dataset.scPanel !== key; });
+      });
+    });
+
+    const galBtns = Array.from(document.querySelectorAll(".thumb-btn"));
+    const galImg = document.getElementById("gal-main-img");
+    const galCap = document.getElementById("gal-main-cap");
+    galBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        galImg.src = b.dataset.img;
+        galCap.textContent = b.dataset.cap;
+        galBtns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      });
+    });
+
+    document.querySelectorAll(".swatch-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(b.dataset.hex);
+          showToast(`הצבע ${b.dataset.hex} הועתק ללוח!`);
+        } catch {
+          showToast(b.dataset.hex);
+        }
+      });
+    });
+
+    // 11. Copy code buttons
+    document.querySelectorAll("[data-copy-id]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const target = document.getElementById(btn.dataset.copyId);
+        if (!target) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent || "");
+          showToast("הפקודה הועתקה ללוח!");
+        } catch {
+          showToast("סמנו והעתיקו ידנית");
+        }
+      });
+    });
+
+    // 12. Troubleshooting Accordion Expand/Collapse All (invoker command + fallback)
+    const acc = document.getElementById("fix-accordion");
+    const toggleAllBtn = document.getElementById("btn-toggle-all");
+    const syncToggleBtn = () => {
+      const items = acc.querySelectorAll(":scope > details");
+      toggleAllBtn.setAttribute("aria-expanded", String(Array.prototype.every.call(items, (d) => d.open)));
+    };
+    const runToggleAll = () => {
+      const open = toggleAllBtn.getAttribute("aria-expanded") !== "true";
+      acc.querySelectorAll(":scope > details").forEach((d) => { d.open = open; });
+      syncToggleBtn();
+    };
+    if (Object.hasOwn(HTMLButtonElement.prototype, "commandForElement")) {
+      document.addEventListener("command", (e) => {
+        if (e.command === "--toggle-all" && e.target === acc) runToggleAll();
+      }, { capture: true });
+    } else {
+      toggleAllBtn.addEventListener("click", runToggleAll);
+    }
+    document.addEventListener("toggle", (e) => {
+      if (e.target instanceof HTMLDetailsElement && e.target.parentElement === acc) syncToggleBtn();
+    }, { capture: true });
+
+    // 13. Gamified Lab Checklist with Circular SVG Ring
+    const CHECK_KEY = "innovation_in_medicine_he_check_v1";
+    const cbs = Array.from(document.querySelectorAll('#lab-checklist input[type="checkbox"]'));
+    const ringBar = document.getElementById("ring-bar");
+    const ringPct = document.getElementById("ring-pct");
+    const ringCount = document.getElementById("ring-count");
+    const ringStatus = document.getElementById("ring-status");
+    const CIRC = 2 * Math.PI * 50;
+
+    const renderCheck = (announce) => {
+      const done = cbs.filter((c) => c.checked).length;
+      const pct = Math.round((done / cbs.length) * 100);
+      ringBar.style.strokeDashoffset = String(CIRC * (1 - done / cbs.length));
+      ringBar.style.stroke = pct === 100 ? "#16a34a" : "#1d5c6e";
+      ringPct.textContent = `${pct}%`;
+      ringCount.textContent = `${done} / ${cbs.length} הושלמו`;
+      if (pct === 0) ringStatus.textContent = "מוכנים לצאת לדרך!";
+      else if (pct < 50) ringStatus.textContent = "התחלה מעולה — המשיכו כך!";
+      else if (pct < 100) ringStatus.textContent = "כמעט שם — נשארו עוד כמה צעדים!";
+      else {
+        ringStatus.textContent = "🎉 כל הכבוד! סרטון ההשקה שלכם מוכן!";
+        if (announce) showToast("🎉 100%! השלמתם את כל 10 שלבי המעבדה!");
+      }
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(CHECK_KEY) || "{}");
+      cbs.forEach((c) => { if (saved[c.dataset.k]) c.checked = true; });
+    } catch {}
+    renderCheck(false);
+
+    cbs.forEach((c) => {
+      c.addEventListener("change", () => {
+        const obj = {};
+        cbs.forEach((x) => { obj[x.dataset.k] = x.checked; });
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(obj)); } catch {}
+        renderCheck(true);
+      });
+    });
+
+    document.getElementById("btn-reset-check").addEventListener("click", () => {
+      cbs.forEach((c) => { c.checked = false; });
+      try { localStorage.removeItem(CHECK_KEY); } catch {}
+      renderCheck(false);
+      showToast("הצ׳קליסט אופס");
+    });
+  </script>
+</body>
+</html>
